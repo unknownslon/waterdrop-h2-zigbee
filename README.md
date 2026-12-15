@@ -80,3 +80,44 @@ esphome upload waterdrop-h2-supermini.yaml --device /dev/cu.usbmodem1101
 ```
 
 The node is mains-powered, so it joins Zigbee as a router. If routes through this node break, set `router: false` in the YAML, flash again, and run the interview again.
+
+## Home Assistant alerts
+
+The RO unit already sends the numbers. Home Assistant only watches the three remaining-life sensors and notifies a phone. Errors E01–E04 stay as sensors. The faucet switch is not part of the alerts.
+
+Each cartridge has two one-shot flags, “order sent” and “replace sent”.
+
+| When | What happens |
+|---|---|
+| Remaining stays below 25% and at least 5% for 15 minutes | One “order a cartridge” notification. The order flag turns on. |
+| Remaining stays below 5% for 15 minutes | One “replace the cartridge” notification. Both flags turn on. |
+| Every day at 10:00, while any cartridge is still below 25% | A reminder. Below 5% the text says to replace it. From 5% to 25% it says to order it. |
+| Remaining rises above 30% | Both flags for that cartridge turn off, so the next wear cycle can notify again. |
+
+Quiet hours are optional. In this house the first three automations do not run while `binary_sensor.quiet_hours_active` is on. The reset does not care about quiet hours.
+
+Use your own notify action. The pattern for the order notification is:
+
+```yaml
+triggers:
+  - trigger: numeric_state
+    entity_id:
+      - sensor.waterdrop_ro_cf_remaining
+      - sensor.waterdrop_ro_ro_remaining
+      - sensor.waterdrop_ro_cb_remaining
+    below: 25
+    for:
+      minutes: 15
+actions:
+  - variables:
+      eid: "{{ trigger.entity_id }}"
+      pct: "{{ trigger.to_state.state | float(100) }}"
+  - condition: template
+    value_template: "{{ 5 <= pct | float(100) < 25 }}"
+  - action: notify.mobile_app_phone
+    data:
+      title: Order a filter
+      message: "{{ eid }} is at {{ pct | float(0) | round(0) }}%."
+```
+
+Repeat that shape for the 5% replace alert, the 10:00 reminder, and the reset above 30%. Keep one pair of flags per cartridge so a value that jitters around the threshold does not notify all day.
