@@ -1,0 +1,203 @@
+# Home Assistant package for the three Waterdrop cartridges.
+# Copy into a package, or paste the helpers and automations into the UI.
+# Point notify.mobile_app_phone at your phone notify service.
+# Delete the quiet_hours conditions if you do not have that sensor.
+# Entity ids follow a Zigbee2MQTT device renamed to "Waterdrop RO".
+
+input_boolean:
+  waterdrop_cf_order_sent:
+    name: Waterdrop CF order sent
+  waterdrop_ro_order_sent:
+    name: Waterdrop RO order sent
+  waterdrop_cb_order_sent:
+    name: Waterdrop CB order sent
+  waterdrop_cf_replace_sent:
+    name: Waterdrop CF replace sent
+  waterdrop_ro_replace_sent:
+    name: Waterdrop RO replace sent
+  waterdrop_cb_replace_sent:
+    name: Waterdrop CB replace sent
+
+automation:
+  - id: waterdrop_filter_order
+    alias: Waterdrop | Order filter
+    description: One alert when a cartridge stays below 25% and at least 5% for 15 minutes.
+    mode: queued
+    triggers:
+      - trigger: numeric_state
+        entity_id:
+          - sensor.waterdrop_ro_cf_remaining
+          - sensor.waterdrop_ro_ro_remaining
+          - sensor.waterdrop_ro_cb_remaining
+        below: 25
+        for:
+          minutes: 15
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.quiet_hours_active
+        state: "off"
+    actions:
+      - variables:
+          eid: "{{ trigger.entity_id }}"
+          pct: "{{ trigger.to_state.state | float(100) }}"
+          label: >-
+            {% if eid == 'sensor.waterdrop_ro_cf_remaining' %}CF prefilter
+            {% elif eid == 'sensor.waterdrop_ro_ro_remaining' %}RO membrane
+            {% else %}CB postfilter{% endif %}
+          flag: >-
+            {% if eid == 'sensor.waterdrop_ro_cf_remaining' %}input_boolean.waterdrop_cf_order_sent
+            {% elif eid == 'sensor.waterdrop_ro_ro_remaining' %}input_boolean.waterdrop_ro_order_sent
+            {% else %}input_boolean.waterdrop_cb_order_sent{% endif %}
+          replace_flag: >-
+            {% if eid == 'sensor.waterdrop_ro_cf_remaining' %}input_boolean.waterdrop_cf_replace_sent
+            {% elif eid == 'sensor.waterdrop_ro_ro_remaining' %}input_boolean.waterdrop_ro_replace_sent
+            {% else %}input_boolean.waterdrop_cb_replace_sent{% endif %}
+      - condition: template
+        value_template: >-
+          {{ pct | float(100) >= 5 and pct | float(100) < 25
+             and is_state(flag, 'off') and is_state(replace_flag, 'off') }}
+      - action: notify.mobile_app_phone
+        data:
+          title: Order a filter
+          message: "{{ label }} {{ pct | float(0) | round(0) }}%. Order a filter."
+      - action: persistent_notification.create
+        data:
+          notification_id: "waterdrop_order_{{ eid }}"
+          title: Order a filter
+          message: "{{ label }} {{ pct | float(0) | round(0) }}%. Order a filter."
+      - action: input_boolean.turn_on
+        target:
+          entity_id: "{{ flag }}"
+
+  - id: waterdrop_filter_replace
+    alias: Waterdrop | Replace filter
+    description: One alert when a cartridge stays below 5% for 15 minutes.
+    mode: queued
+    triggers:
+      - trigger: numeric_state
+        entity_id:
+          - sensor.waterdrop_ro_cf_remaining
+          - sensor.waterdrop_ro_ro_remaining
+          - sensor.waterdrop_ro_cb_remaining
+        below: 5
+        for:
+          minutes: 15
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.quiet_hours_active
+        state: "off"
+    actions:
+      - variables:
+          eid: "{{ trigger.entity_id }}"
+          pct: "{{ trigger.to_state.state | float(100) }}"
+          label: >-
+            {% if eid == 'sensor.waterdrop_ro_cf_remaining' %}CF prefilter
+            {% elif eid == 'sensor.waterdrop_ro_ro_remaining' %}RO membrane
+            {% else %}CB postfilter{% endif %}
+          flag: >-
+            {% if eid == 'sensor.waterdrop_ro_cf_remaining' %}input_boolean.waterdrop_cf_replace_sent
+            {% elif eid == 'sensor.waterdrop_ro_ro_remaining' %}input_boolean.waterdrop_ro_replace_sent
+            {% else %}input_boolean.waterdrop_cb_replace_sent{% endif %}
+          order_flag: >-
+            {% if eid == 'sensor.waterdrop_ro_cf_remaining' %}input_boolean.waterdrop_cf_order_sent
+            {% elif eid == 'sensor.waterdrop_ro_ro_remaining' %}input_boolean.waterdrop_ro_order_sent
+            {% else %}input_boolean.waterdrop_cb_order_sent{% endif %}
+      - condition: template
+        value_template: "{{ is_state(flag, 'off') }}"
+      - action: notify.mobile_app_phone
+        data:
+          title: Replace the filter
+          message: "{{ label }} {{ pct | float(0) | round(0) }}%. Replace the filter."
+      - action: persistent_notification.create
+        data:
+          notification_id: "waterdrop_replace_{{ eid }}"
+          title: Replace the filter
+          message: "{{ label }} {{ pct | float(0) | round(0) }}%. Replace the filter."
+      - action: input_boolean.turn_on
+        target:
+          entity_id:
+            - "{{ flag }}"
+            - "{{ order_flag }}"
+
+  - id: waterdrop_filter_reminder
+    alias: Waterdrop | Filter reminder
+    description: Daily 10:00 reminder while any cartridge is below 25%.
+    mode: single
+    triggers:
+      - trigger: time
+        at: "10:00:00"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.quiet_hours_active
+        state: "off"
+      - condition: template
+        value_template: >-
+          {{ states('sensor.waterdrop_ro_cf_remaining') | float(100) < 25
+             or states('sensor.waterdrop_ro_ro_remaining') | float(100) < 25
+             or states('sensor.waterdrop_ro_cb_remaining') | float(100) < 25 }}
+    actions:
+      - variables:
+          message: >-
+            {% set ns = namespace(rows=[]) %}
+            {% set rows = [
+              ('CF prefilter', 'sensor.waterdrop_ro_cf_remaining'),
+              ('RO membrane', 'sensor.waterdrop_ro_ro_remaining'),
+              ('CB postfilter', 'sensor.waterdrop_ro_cb_remaining')
+            ] %}
+            {% for label, eid in rows %}
+              {% set v = states(eid) | float(100) %}
+              {% if v < 5 %}
+                {% set ns.rows = ns.rows + [label ~ ' ' ~ (v | round(0)) ~ '%. Replace the filter.'] %}
+              {% elif v < 25 %}
+                {% set ns.rows = ns.rows + [label ~ ' ' ~ (v | round(0)) ~ '%. Order a filter.'] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.rows | join(' ') }}
+      - condition: template
+        value_template: "{{ message | trim | length > 0 }}"
+      - action: notify.mobile_app_phone
+        data:
+          title: Waterdrop filters
+          message: "{{ message }}"
+      - action: persistent_notification.create
+        data:
+          notification_id: waterdrop_filter_reminder
+          title: Waterdrop filters
+          message: "{{ message }}"
+
+  - id: waterdrop_filter_reset
+    alias: Waterdrop | Filter alert reset
+    description: Clear the one-shot flags after the cartridge is replaced and life rises above 30%.
+    mode: queued
+    triggers:
+      - trigger: numeric_state
+        entity_id:
+          - sensor.waterdrop_ro_cf_remaining
+          - sensor.waterdrop_ro_ro_remaining
+          - sensor.waterdrop_ro_cb_remaining
+        above: 30
+    actions:
+      - variables:
+          eid: "{{ trigger.entity_id }}"
+      - choose:
+          - conditions: "{{ eid == 'sensor.waterdrop_ro_cf_remaining' }}"
+            sequence:
+              - action: input_boolean.turn_off
+                target:
+                  entity_id:
+                    - input_boolean.waterdrop_cf_order_sent
+                    - input_boolean.waterdrop_cf_replace_sent
+          - conditions: "{{ eid == 'sensor.waterdrop_ro_ro_remaining' }}"
+            sequence:
+              - action: input_boolean.turn_off
+                target:
+                  entity_id:
+                    - input_boolean.waterdrop_ro_order_sent
+                    - input_boolean.waterdrop_ro_replace_sent
+          - conditions: "{{ eid == 'sensor.waterdrop_ro_cb_remaining' }}"
+            sequence:
+              - action: input_boolean.turn_off
+                target:
+                  entity_id:
+                    - input_boolean.waterdrop_cb_order_sent
+                    - input_boolean.waterdrop_cb_replace_sent
