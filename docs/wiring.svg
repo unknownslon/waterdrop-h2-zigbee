@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="560" viewBox="0 0 760 560" role="img" aria-labelledby="title desc">
+  <title id="title">Waterdrop wiring</title>
+  <desc id="desc">ESP32-H2 Super Mini, MH level shifter, and the four filter wires. Each row is one solder joint. GPIO11 transmits on yellow. GPIO10 receives on white.</desc>
+  <rect width="760" height="560" rx="16" fill="#f7f6f3"/>
+  <text x="28" y="40" fill="#1c1b19" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650">Wiring</text>
+  <text x="28" y="64" fill="#5c5852" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14">One row is one solder joint</text>
+
+  <circle cx="430" cy="34" r="6" fill="#1a1a1a"/>
+  <text x="442" y="39" fill="#1c1b19" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">Black</text>
+  <circle cx="510" cy="34" r="6" fill="#d1242f"/>
+  <text x="522" y="39" fill="#1c1b19" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">Red</text>
+  <circle cx="580" cy="34" r="6" fill="#f4f4f4" stroke="#1c1b19" stroke-width="1"/>
+  <text x="592" y="39" fill="#1c1b19" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">White</text>
+  <circle cx="670" cy="34" r="6" fill="#e6b325"/>
+  <text x="682" y="39" fill="#1c1b19" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">Yellow</text>
+
+  <text x="118" y="104" text-anchor="middle" fill="#5c5852" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">ESP32-H2</text>
+  <text x="360" y="104" text-anchor="middle" fill="#5c5852" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">MH</text>
+  <text x="590" y="104" text-anchor="middle" fill="#5c5852" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">To the filter</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" fill="#1c1b19">
+    <rect x="28" y="122" width="180" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <text x="118" y="151" text-anchor="middle">GND</text>
+    <line x1="208" y1="146" x2="270" y2="146" stroke="#1c1b19" stroke-width="2"/>
+    <rect x="270" y="122" width="180" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <text x="360" y="151" text-anchor="middle">GND</text>
+    <line x1="450" y1="146" x2="500" y2="146" stroke="#1c1b19" stroke-width="2"/>
+    <rect x="500" y="122" width="232" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <circle cx="548" cy="146" r="7" fill="#1a1a1a"/>
+    <text x="628" y="151" text-anchor="middle">black</text>
+
+    <rect x="28" y="182" width="180" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <text x="118" y="211" text-anchor="middle">5V</text>
+    <line x1="208" y1="206" x2="270" y2="206" stroke="#1c1b19" stroke-width="2"/>
+    <rect x="270" y="182" width="180" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <text x="360" y="211" text-anchor="middle">HV</text>
+    <line x1="450" y1="206" x2="500" y2="206" stroke="#1c1b19" stroke-width="2"/>
+    <rect x="500" y="182" width="232" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <circle cx="548" cy="206" r="7" fill="#d1242f"/>
+    <text x="628" y="211" text-anchor="middle">red</text>
+
+    <rect x="28" y="242" width="180" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <text x="118" y="271" text-anchor="middle">3V3</text>
+    <line x1="208" y1="266" x2="270" y2="266" stroke="#1c1b19" stroke-width="2"/>
+    <rect x="270" y="242" width="180" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <text x="360" y="271" text-anchor="middle">LV</text>
+
+    <rect x="28" y="302" width="180" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <text x="118" y="322" text-anchor="middle">GPIO10</text>
+    <text x="118" y="340" text-anchor="middle" fill="#5c5852" font-size="12">RX</text>
+    <line x1="208" y1="326" x2="270" y2="326" stroke="#1c1b19" stroke-width="2"/>
+    <rect x="270" y="302" width="180" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <text x="360" y="331" text-anchor="middle">LV1</text>
+
+    <rect x="270" y="362" width="180" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <text x="360" y="391" text-anchor="middle">HV1</text>
+    <line x1="450" y1="386" x2="500" y2="386" stroke="#1c1b19" stroke-width="2"/>
+    <rect x="500" y="362" width="232" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <circle cx="536" cy="386" r="7" fill="#f4f4f4" stroke="#1c1b19"/>
+    <text x="640" y="382" text-anchor="middle">white</text>
+    <text x="640" y="398" text-anchor="middle" fill="#5c5852" font-size="12">from the filter</text>
+
+    <rect x="28" y="422" width="180" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <text x="118" y="442" text-anchor="middle">GPIO11</text>
+    <text x="118" y="460" text-anchor="middle" fill="#5c5852" font-size="12">TX</text>
+    <line x1="208" y1="446" x2="270" y2="446" stroke="#1c1b19" stroke-width="2"/>
+    <rect x="270" y="422" width="180" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <text x="360" y="451" text-anchor="middle">LV2</text>
+
+    <rect x="270" y="482" width="180" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <text x="360" y="511" text-anchor="middle">HV2</text>
+    <line x1="450" y1="506" x2="500" y2="506" stroke="#1c1b19" stroke-width="2"/>
+    <rect x="500" y="482" width="232" height="48" rx="8" fill="#fff" stroke="#1c1b19" stroke-width="1.5"/>
+    <circle cx="536" cy="506" r="7" fill="#e6b325"/>
+    <text x="640" y="502" text-anchor="middle">yellow</text>
+    <text x="640" y="518" text-anchor="middle" fill="#5c5852" font-size="12">into the filter</text>
+  </g>
+</svg>

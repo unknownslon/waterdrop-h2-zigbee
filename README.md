@@ -33,6 +33,8 @@ Fields the original author has not decoded are not exposed. Leave the faucet swi
 
 ## Wiring
 
+![Wiring: ESP32-H2, MH shifter, and the four filter wires](docs/wiring.svg)
+
 RO connector, from the original schematic: 1 red 5 V, 2 white, 3 yellow, 4 black ground.
 
 | Connection | Wire |
