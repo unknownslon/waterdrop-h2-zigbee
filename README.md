@@ -17,6 +17,18 @@ What changed:
 - Zigbee exposes the decoded values only. The fields he has not decoded stay off the radio, which keeps the device small enough for Zigbee2MQTT to interview.
 - TX and RX follow his schematic: yellow into the filter, white out of it.
 
+## Layout
+
+The root README is the guide. Each folder has a short README that only says what that folder is.
+
+| Path | Contents |
+|---|---|
+| [firmware](firmware/) | ESPHome YAML for the ESP32-H2 Super Mini |
+| [firmware/components](firmware/components/) | Local ESPHome components. The protocol code is Tomasz Wasilczyk's |
+| [docs](docs/) | Wiring diagram |
+| [home-assistant](home-assistant/) | Cartridge alert package |
+| [LICENSE](LICENSE) | MIT, including his copyright |
+
 ## This install
 
 I bought a [Waterdrop G3P600](https://www.waterdropfilter.com/products/waterdrop-reverse-osmosis-water-filtration-system) and installed it. I do not use the smart faucet that comes with it. Drinking water goes through a combined Bluewater faucet, and that faucet takes a larger tube than the one in the Waterdrop kit.
