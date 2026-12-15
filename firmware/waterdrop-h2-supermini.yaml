@@ -1,0 +1,68 @@
+# Waterdrop G3P600 on ESP32-H2 Super Mini, Zigbee router.
+# Upstream package is ESP32-S3 + Wi-Fi and does not build for this board.
+# Protocol components stay local; 24 V relay and valve blocks are not used.
+#
+# UART to the RO unit (9600 8N1), after an MH bidirectional level shifter.
+# Author schematic (twasilczyk): pin2 white = RO_RX (filter TX), pin3 yellow = RO_TX (filter RX).
+#   GPIO11 TX -> LV2 -> HV2 -> yellow (RO TX), no series resistor
+#   GPIO10 RX <- LV1 <- HV1 <- white (RO RX)
+#   board 3V3 -> shifter LV
+#   shifter HV and board 5V pin -> red, only when USB is unplugged and red measures ~5 V
+#   GND common with black
+# Do not use GPIO8, GPIO9, GPIO13, GPIO23, GPIO24, GPIO25, GPIO26, GPIO27.
+# Do not power the board from USB and from the filter 5 V line at the same time.
+
+substitutions:
+  waterdrop_report_unknown_values: "false"
+  waterdrop_request_unknown_values: "false"
+
+esphome:
+  name: waterdrop-ro
+  friendly_name: Waterdrop RO
+  min_version: 2026.5.0
+
+esp32:
+  board: esp32-h2-devkitm-1
+  variant: esp32h2
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  level: INFO
+  logs:
+    waterdrop_serial_ro: INFO
+
+# Mains-powered node. Router mode keeps it in the mesh.
+# If routes through this node break, set router: false, reflash, and re-interview.
+zigbee:
+  router: true
+  power_source: DC_SOURCE
+  manufacturer: esphome
+  model: waterdrop-g3p600
+  on_join:
+    then:
+      - logger.log:
+          level: INFO
+          format: "Zigbee network joined"
+
+uart:
+  - id: uart_ro
+    tx_pin: GPIO11
+    rx_pin: GPIO10
+    baud_rate: 9600
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components:
+      - cxxflags
+      - waterdrop_serial
+      - waterdrop_serial_ro
+
+waterdrop_serial_ro:
+  id: waterdrop_ro
+  uart_id: uart_ro
+  report_unknown_values: false
+  request_unknown_values: false
