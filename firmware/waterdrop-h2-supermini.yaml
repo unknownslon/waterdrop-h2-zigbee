@@ -22,6 +22,7 @@ esphome:
   min_version: 2026.5.0
 
 esp32:
+  # ESP-IDF target name only. The hardware is an ESP32-H2 Super Mini, not an Espressif DevKit.
   board: esp32-h2-devkitm-1
   variant: esp32h2
   framework:
